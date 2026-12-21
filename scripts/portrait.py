@@ -1,95 +1,127 @@
-"""Half face / half hacker-mask pixel portrait (needs Pillow; run once locally).
+"""Half face / half mask pixel portrait (needs Pillow; run once locally).
 
-The mask is drawn on the right half of the face in avatar.jpg (460x460 GitHub
-avatar). Coordinates below are tuned to that photo; change them if you swap it.
+Left half: the real face from avatar.jpg. Right half: the right half of the
+mask in mask.jpg, scaled and aligned on the eyes. Coordinates are tuned to
+those two pictures; change them if you swap either one.
 """
+from collections import deque
+
 from PIL import Image, ImageDraw
 
-SRC_CELL = 7          # source pixels per cell
+SRC_CELL = 7               # source pixels per cell
 CROP = (75, 40, 397, 460)  # x0, y0, x1, y1 in the 460px avatar
-MID_X = 231           # vertical split line (nose centre)
+MID_X = 231                # vertical split line (nose centre)
 
-# mask layer values
-NONE, SURF, DARK, EYE, GLOW = 0, 1, 2, 3, 4
+# alignment: face eye-centre (avatar px) <-> mask eye-centre (mask px), and scale
+FACE_EYES = (231, 203)
+MASK_EYES = (280, 222)
+SCALE = 0.5                # face px per mask px
+MASK_EYE_HOLE = (355, 224, 42, 14)  # right eye hole in mask px: cx, cy, rx, ry
 
 
-def _jagged_center(y0, y1, step=14, amp=5):
-    pts = []
-    y = y1
-    flip = 1
-    while y > y0:
+def _jagged_region(size=460, step=14, amp=5):
+    """Pixels right of a jagged split line are allowed to show the mask."""
+    reg = Image.new("L", (size, size), 0)
+    pts = [(size, 0), (MID_X, 0)]
+    y, flip = 0, 1
+    while y < size:
         pts.append((MID_X + amp * flip, y))
         flip *= -1
-        y -= step
-    pts.append((MID_X, y0))
-    return pts
+        y += step
+    pts += [(MID_X, size), (size, size)]
+    ImageDraw.Draw(reg).polygon(pts, fill=255)
+    return reg
 
 
-def draw_mask(size=460):
-    m = Image.new("L", (size, size), NONE)
-    d = ImageDraw.Draw(m)
-    outline = [(MID_X, 118), (268, 122), (300, 138), (322, 172), (328, 222),
-               (322, 268), (304, 306), (276, 333), (246, 346), (MID_X, 348)]
-    d.polygon(outline + _jagged_center(118, 348), fill=SURF)
-    # robot ear / audio sensor sticking out of the head
-    d.rectangle([(318, 196), (338, 252)], fill=SURF)
-    d.rectangle([(324, 206), (332, 242)], fill=DARK)
-    d.rectangle([(326, 214), (330, 220)], fill=GLOW)
-    # antenna
-    d.line([(296, 140), (318, 92)], fill=SURF, width=7)
-    d.ellipse([(310, 80), (326, 96)], fill=EYE)
-    # forehead + cheek panel seams
-    d.line([(MID_X + 6, 160), (316, 160)], fill=DARK, width=5)
-    d.line([(MID_X + 6, 236), (300, 236), (318, 262)], fill=DARK, width=5)
-    d.line([(296, 160), (296, 182)], fill=DARK, width=5)
-    # rivets
-    for x, y in ((246, 145), (306, 172), (250, 250), (304, 290), (250, 330)):
-        d.ellipse([(x - 4, y - 4), (x + 4, y + 4)], fill=DARK)
-    # camera eye: dark housing, glowing lens
-    d.ellipse([(242, 186), (296, 222)], fill=DARK)
-    d.ellipse([(256, 193), (282, 215)], fill=EYE)
-    # mouth speaker grille
-    for y in (270, 282, 294):
-        d.line([(MID_X + 4, y), (290 - (y - 270), y)], fill=DARK, width=5)
-    # status LEDs on the jaw
-    for x in (264, 278):
-        d.rectangle([(x, 314), (x + 7, 320)], fill=GLOW)
-    return m
+def _segment_mask(img):
+    """Flood-fill the white background from the border, then fill each row solid."""
+    W, H = img.size
+    px = img.load()
+    bg = bytearray(W * H)
+    q = deque([(x, 0) for x in range(W)] + [(x, H - 1) for x in range(W)]
+              + [(0, y) for y in range(H)] + [(W - 1, y) for y in range(H)])
+    while q:
+        x, y = q.popleft()
+        i = y * W + x
+        if bg[i] or min(px[x, y]) < 232:
+            continue
+        bg[i] = 1
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= nx < W and 0 <= ny < H and not bg[ny * W + nx]:
+                q.append((nx, ny))
+    rows = {}
+    for y in range(H):
+        xs = [x for x in range(W) if not bg[y * W + x]]
+        if len(xs) > 20:
+            rows[y] = (xs[0] + 3, xs[-1] - 3)
+    return rows
 
 
-def build_cells(avatar_path):
+def build_cells(avatar_path, mask_path):
     img = Image.open(avatar_path).convert("RGB").resize((460, 460))
-    mask = draw_mask()
+    mimg = Image.open(mask_path).convert("RGB")
+    mpx = mimg.load()
+    MW, MH = mimg.size
+    rows_in = _segment_mask(mimg)
+    region = _jagged_region()
+    ecx, ecy, erx, ery = MASK_EYE_HOLE
+
+    def to_mask(fx, fy):
+        return (MASK_EYES[0] + (fx - FACE_EYES[0]) / SCALE, MASK_EYES[1] + (fy - FACE_EYES[1]) / SCALE)
+
+    def in_mask(mx, my):
+        r = rows_in.get(int(my))
+        return bool(r) and r[0] <= mx <= r[1] and mx < 449  # ignore the strap
+
     x0, y0, x1, y1 = CROP
     cols = (x1 - x0) // SRC_CELL
     rows = (y1 - y0) // SRC_CELL
-    cells = []  # (col, row, kind, level 0..1, is_right)
+    cells = []  # (col, row, kind, lum)
     for r in range(rows):
         for c in range(cols):
             bx, by = x0 + c * SRC_CELL, y0 + r * SRC_CELL
-            box = (bx, by, bx + SRC_CELL, by + SRC_CELL)
-            tile = img.crop(box)
-            px = list(tile.getdata())
-            bg = sum(1 for (R, G, B) in px if B > R + 50 and B > G + 25)
-            mv = mask.getpixel((bx + SRC_CELL // 2, by + SRC_CELL // 2))
-            if mv == NONE and bg > len(px) * 0.5:
+            cx, cy = bx + SRC_CELL / 2, by + SRC_CELL / 2
+            mx, my = to_mask(cx, cy)
+            if region.getpixel((int(cx), int(cy))) and in_mask(mx, my):
+                if ((mx - ecx) / erx) ** 2 + ((my - ecy) / ery) ** 2 <= 1:
+                    cells.append((c, r, "eye", 1.0))
+                    continue
+                span = SRC_CELL / SCALE  # average the mask picture over this cell
+                samp = [mpx[max(0, min(MW - 1, int(mx - span / 2 + i * span / 4))),
+                            max(0, min(MH - 1, int(my - span / 2 + j * span / 4)))]
+                        for i in range(5) for j in range(5)]
+                R = sum(p[0] for p in samp) / 25
+                G = sum(p[1] for p in samp) / 25
+                lum = sum(0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2] for p in samp) / 25 / 255
+                darkest = min(0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2] for p in samp) / 255
+                if lum < 0.5 or (darkest < 0.12 and lum < 0.68):
+                    kind = "dark"
+                elif R - G > 18:
+                    kind = "blush"
+                else:
+                    kind = "mask"
+                cells.append((c, r, kind, lum))
                 continue
-            fg = [p for p in px if not (p[2] > p[0] + 50 and p[2] > p[1] + 25)] or px
+            tile = img.crop((bx, by, bx + SRC_CELL, by + SRC_CELL))
+            px = list(tile.getdata())
+            is_bg = lambda p: p[2] > p[0] + 50 and p[2] > p[1] + 25  # noqa: E731
+            if sum(1 for p in px if is_bg(p)) > len(px) * 0.5:
+                continue
+            fg = [p for p in px if not is_bg(p)] or px
             lum = sum(0.299 * R + 0.587 * G + 0.114 * B for R, G, B in fg) / len(fg) / 255
-            kind = {NONE: "face", SURF: "mask", DARK: "dark", EYE: "eye", GLOW: "glow"}[mv]
-            cells.append((c, r, kind, lum, bx + SRC_CELL / 2 > MID_X))
+            cells.append((c, r, "face", lum))
     return cols, rows, cells
 
 
-if __name__ == "__main__":  # debug preview
+if __name__ == "__main__":  # debug preview: python scripts/portrait.py avatar mask out.png
     import sys
-    m = draw_mask()
-    img = Image.open(sys.argv[1]).convert("RGB")
-    over = img.copy()
-    pal = {SURF: (200, 210, 215), DARK: (10, 10, 10), EYE: (0, 229, 255), GLOW: (0, 255, 156)}
-    for y in range(460):
-        for x in range(460):
-            v = m.getpixel((x, y))
-            if v:
-                over.putpixel((x, y), pal[v])
-    over.save(sys.argv[2])
+    cols, rows, cells = build_cells(sys.argv[1], sys.argv[2])
+    pal = {"dark": (5, 5, 5), "eye": (255, 40, 70), "blush": (255, 160, 170)}
+    out = Image.new("RGB", (cols * 8, rows * 8), (5, 8, 10))
+    d = ImageDraw.Draw(out)
+    for c, r, k, l in cells:
+        col = pal.get(k) or (int(255 * l),) * 3
+        if k == "face":
+            col = (0, int(60 + 195 * l), int(40 + 120 * l))
+        d.rectangle([c * 8, r * 8, c * 8 + 6, r * 8 + 6], fill=col)
+    out.save(sys.argv[3])

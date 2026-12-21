@@ -38,9 +38,9 @@ def typing_line(x, y, prompt, text, start, cps=28, cls="t"):
 
 # --------------------------------------------------------------------------- header
 def header():
-    W, H = 920, 500
+    W, H = 920, 530
     rnd = random.Random(2006)
-    cols, rows, cells = build_cells(os.path.join(OUT, "src", "avatar.jpg"))
+    cols, rows, cells = build_cells(os.path.join(OUT, "src", "avatar.jpg"), os.path.join(OUT, "src", "mask.jpg"))
     C = 7  # display px per cell
     px0, py0 = 34, 52
     bands = 10
@@ -51,10 +51,27 @@ def header():
     css = BASE_CSS + rain_css + f"""
 .px{{opacity:0;animation:pin .35s ease-out forwards}}
 @keyframes pin{{from{{opacity:0;transform:translateY(-14px)}}to{{opacity:1;transform:none}}}}
-.eye{{animation:pin .35s ease-out forwards,eye 1.6s ease-in-out 3.2s infinite}}
-@keyframes eye{{0%,100%{{fill:#00e5ff}}50%{{fill:#d9fbff}}}}
-.glow{{animation:pin .35s ease-out forwards,led 0.9s steps(1) 3.4s infinite}}
-@keyframes led{{50%{{fill:#03140d}}}}
+.eye{{animation:pin .35s ease-out forwards,eye 1.4s ease-in-out 3.2s infinite}}
+@keyframes eye{{0%,100%{{fill:{RED}}}50%{{fill:#ffc2cc}}}}
+.halo{{opacity:0;animation:halo 1.4s ease-in-out 3.2s infinite}}
+@keyframes halo{{0%,100%{{opacity:.25}}50%{{opacity:.85}}}}
+.ring{{transform-box:fill-box;transform-origin:center;animation:spin 6s linear infinite}}
+.ring2{{transform-box:fill-box;transform-origin:center;animation:spin 9s linear infinite reverse}}
+@keyframes spin{{to{{transform:rotate(360deg)}}}}
+.lock{{opacity:0;animation:lock 4s steps(1) 3.5s infinite}}
+@keyframes lock{{0%,100%{{opacity:1}}50%{{opacity:.25}}}}
+.reticle{{opacity:0;transform-box:fill-box;transform-origin:center;animation:zoomin .6s cubic-bezier(.2,1.4,.4,1) 3s forwards}}
+@keyframes zoomin{{from{{opacity:0;transform:scale(2.4)}}to{{opacity:1;transform:scale(1)}}}}
+.brk{{animation:brk 2s ease-in-out infinite}}
+@keyframes brk{{50%{{opacity:.35}}}}
+.hex{{animation:hex 7s linear infinite}}
+@keyframes hex{{from{{transform:translateY(0)}}to{{transform:translateY(-360px)}}}}
+.ticker{{animation:tick 22s linear infinite}}
+@keyframes tick{{from{{transform:translateX(0)}}to{{transform:translateX(-1100px)}}}}
+.boot{{animation:boot 1.6s steps(1) forwards}}
+@keyframes boot{{0%{{opacity:1}}100%{{opacity:0;visibility:hidden}}}}
+.bootline{{opacity:0;animation:fade .01s forwards}}
+.cyan{{fill:#00e5ff;opacity:0;animation:ghost 4.5s steps(1) 2.6s infinite}}
 .band{{animation:glitch 6s steps(1) infinite}}
 @keyframes glitch{{0%,90%,100%{{transform:none}}91%{{transform:translateX(7px)}}93%{{transform:translateX(-5px)}}95%{{transform:translateX(3px)}}97%{{transform:none}}}}
 .scan{{animation:scan 3.5s linear infinite}}
@@ -73,7 +90,7 @@ def header():
 
     # contrast-stretch luminance separately for face and mask (percentiles)
     def stretch(kind):
-        vals = sorted(l for _, _, k, l, _ in cells if k == kind) or [0, 1]
+        vals = sorted(l for _, _, k, l in cells if k == kind) or [0, 1]
         lo, hi = vals[int(len(vals) * 0.04)], vals[int(len(vals) * 0.97)]
         return lambda l: min(1.0, max(0.0, (l - lo) / ((hi - lo) or 1)))
 
@@ -85,28 +102,30 @@ def header():
         return shades[min(len(shades) - 1, int(v * len(shades)))]
 
     def mask_fill(lum):
-        shades = ["#3d4a52", "#5f6e78", "#8796a0", "#aebcc5", "#d3dee5", "#eef5f9"]
+        shades = ["#6f7778", "#9aa2a3", "#c3c9c9", "#e2e6e6", "#f4f6f6", "#ffffff"]
         v = ms(lum)
         return shades[min(len(shades) - 1, int(v * len(shades)))]
 
     band_svg = [[] for _ in range(bands)]
-    for c, r, kind, lum, right in cells:
+    eyes = []
+    for c, r, kind, lum in cells:
         x, y = px0 + c * C, py0 + r * C
-        delay = 0.25 + r * 0.03 + rnd.random() * 0.5
+        delay = 1.3 + r * 0.03 + rnd.random() * 0.5
         if kind == "face":
             fill, cls = face_fill(lum), "px"
         elif kind == "mask":
             fill, cls = mask_fill(lum), "px"
         elif kind == "dark":
             fill, cls = "#020403", "px"
-        elif kind == "glow":
-            fill, cls = GREEN, "px glow"
+        elif kind == "blush":
+            fill, cls = "#f3c4cb", "px"
         else:
-            fill, cls = "#00e5ff", "px eye"
+            fill, cls = RED, "px eye"
+            eyes.append((x, y))
         size = C - 1
         band_svg[min(bands - 1, r // band_rows)].append(
             f'<rect class="{cls}" x="{x}" y="{y}" width="{size}" height="{size}" fill="{fill}" '
-            f'style="animation-delay:{delay:.2f}s{",3.2s" if kind in ("eye", "glow") else ""}"/>'
+            f'style="animation-delay:{delay:.2f}s{",3.2s" if kind == "eye" else ""}"/>'
         )
     pw, ph = cols * C, rows * C
     portrait = []
@@ -116,13 +135,55 @@ def header():
         )
     split_x = px0 + (231 - 75) / 7 * C
 
+    # ---- HUD: target reticle on the masked eye, corner brackets, hex stream
+    ex = sum(e[0] for e in eyes) / max(1, len(eyes)) + C / 2
+    ey = sum(e[1] for e in eyes) / max(1, len(eyes)) + C / 2
+    hud = [
+        '<defs><filter id="blur" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="7"/></filter></defs>',
+        f'<ellipse class="halo" cx="{ex:.0f}" cy="{ey:.0f}" rx="30" ry="12" fill="{RED}" filter="url(#blur)"/>',
+        f'<g class="reticle">',
+        f'<circle class="ring" cx="{ex:.0f}" cy="{ey:.0f}" r="44" fill="none" stroke="{RED}" stroke-width="1.5" stroke-dasharray="10 6 2 6"/>',
+        f'<circle class="ring2" cx="{ex:.0f}" cy="{ey:.0f}" r="56" fill="none" stroke="{RED}" stroke-opacity=".5" stroke-dasharray="30 12"/>',
+        f'<path d="M{ex - 66:.0f} {ey:.0f}h16M{ex + 50:.0f} {ey:.0f}h16M{ex:.0f} {ey - 66:.0f}v16M{ex:.0f} {ey + 50:.0f}v16" stroke="{RED}" stroke-width="2"/>',
+        "</g>",
+        f'<g class="lock"><rect x="{ex + 30:.0f}" y="{ey - 84:.0f}" width="118" height="18" fill="{BG}" stroke="{RED}"/>'
+        f'<text x="{ex + 89:.0f}" y="{ey - 71:.0f}" text-anchor="middle" class="r" font-size="10" font-weight="700">TARGET LOCKED</text>'
+        f'<text x="{ex + 30:.0f}" y="{ey - 90:.0f}" class="m" font-size="9">id: anon_{USER.lower()[-4:]}</text></g>',
+    ]
+    for bx, by, dx, dy in ((px0 - 10, py0 - 8, 1, 1), (px0 + pw + 10, py0 - 8, -1, 1),
+                           (px0 - 10, py0 + ph - 18, 1, -1), (px0 + pw + 10, py0 + ph - 18, -1, -1)):
+        hud.append(f'<path class="brk" d="M{bx} {by + 22 * dy}V{by}H{bx + 22 * dx}" fill="none" stroke="{GREEN}" stroke-width="2.5"/>')
+    hexrows = "".join(
+        f'<text x="372" y="{60 + i * 14}" font-size="9" fill="{GREEN_DIM}">{rnd.randrange(16**4):04x} {rnd.randrange(16**4):04x}</text>'
+        for i in range(54)
+    )
+    hud.append(f'<clipPath id="hexclip"><rect x="368" y="48" width="56" height="400"/></clipPath>'
+               f'<g clip-path="url(#hexclip)" opacity=".55"><g class="hex">{hexrows}</g></g>')
+    tick_txt = ("[SYS] uplink secure  ::  [NET] tor circuit established  ::  [SCAN] 1337 hosts mapped  ::  "
+                "[VPN] node: kuningan-01  ::  [AUTH] 2FA ok  ::  [LOG] traces wiped  ::  ")
+    ticker = [
+        f'<rect x="1" y="{H - 30}" width="{W - 2}" height="29" fill="{PANEL}"/>',
+        f'<line x1="1" y1="{H - 30}" x2="{W - 1}" y2="{H - 30}" stroke="{BORDER}"/>',
+        f'<clipPath id="tk"><rect x="190" y="{H - 30}" width="{W - 400}" height="29"/></clipPath>',
+        f'<g clip-path="url(#tk)"><text class="ticker" x="190" y="{H - 11}" font-size="11" fill="{GREEN_DIM}">{esc(tick_txt * 3)}</text></g>',
+        f'<circle class="blink" cx="22" cy="{H - 15}" r="4" fill="{RED}"/><text x="32" y="{H - 11}" class="r" font-size="11" font-weight="700">REC</text>',
+        f'<text x="62" y="{H - 11}" class="m" font-size="11">● LIVE  ::</text>',
+    ]
+    boot_lines = ["> booting kali-rolling 2026.4 ...", "> loading kernel modules ......... [ok]",
+                  "> mounting /dev/identity ......... [ok]", "> decrypting face.bin ............ [ok]",
+                  "> spawning shell :: welcome, operator"]
+    boot = [f'<g class="boot"><rect width="{W}" height="{H}" fill="{BG}"/>']
+    for i, l in enumerate(boot_lines):
+        boot.append(f'<text class="bootline" style="animation-delay:{i * 0.25:.2f}s" x="40" y="{200 + i * 22}" font-size="14" fill="{GREEN if i < 4 else RED}">{esc(l)}</text>')
+    boot.append("</g>")
+
     nx, ny, ncell = 410, 92, 16
     name_w = pixel_text_width(NAME, ncell)
     sub_cell = 6
 
     body = [
-        svg_open(W, H, css, f"{USER} – human/robot profile header"),
-        '<defs><clipPath id="clip"><rect x="0" y="0" width="920" height="500" rx="14"/></clipPath>'
+        svg_open(W, H, css, f"{USER} – human/hacker profile header"),
+        '<defs><clipPath id="clip"><rect x="0" y="0" width="920" height="530" rx="14"/></clipPath>'
         f'<linearGradient id="scan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{GREEN}" stop-opacity="0"/>'
         f'<stop offset=".5" stop-color="{GREEN}" stop-opacity=".22"/><stop offset="1" stop-color="{GREEN}" stop-opacity="0"/></linearGradient>'
         '<pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".35"/></pattern></defs>',
@@ -138,23 +199,27 @@ def header():
         f'<rect class="split r" x="{split_x - 1:.0f}" y="{py0 + 60}" width="2" height="{ph - 120}"/>',
         f'<rect class="scan" x="{px0 - 6}" y="{py0}" width="{pw + 12}" height="40" fill="url(#scan)"/>',
         f'<rect x="{px0}" y="{py0}" width="{pw}" height="{ph}" fill="url(#lines)"/>',
-        f'<text x="{px0 + pw * 0.25:.0f}" y="{H - 14}" text-anchor="middle" class="g" font-size="11">[ HUMAN ]</text>',
-        f'<text x="{px0 + pw * 0.75:.0f}" y="{H - 14}" text-anchor="middle" fill="#00e5ff" font-size="11">[ ROBOT ]</text>',
+        f'<text x="{px0 + pw * 0.25:.0f}" y="{H - 42}" text-anchor="middle" class="g" font-size="11">[ HUMAN ]</text>',
+        f'<text x="{px0 + pw * 0.75:.0f}" y="{H - 42}" text-anchor="middle" class="r" font-size="11">[ HACKER ]</text>',
+        *hud,
         # name
         '<g class="nameglitch">',
         f'<g class="ghost">{pixel_text(NAME, nx, ny, ncell, cls="r", size_ratio=0.88)}</g>',
-        pixel_text(NAME, nx, ny, ncell, cls="big", size_ratio=0.88, delay_step=1.4, rnd=rnd),
+        f'<g class="cyan">{pixel_text(NAME, nx - 5, ny + 2, ncell, cls="pt", size_ratio=0.88)}</g>',
+        pixel_text(NAME, nx, ny, ncell, cls="big", size_ratio=0.88, delay_step=1.4, rnd=rnd, base=1.4),
         "</g>",
-        pixel_text(SUBNAME, nx + 2, ny + 7 * ncell + 26, sub_cell, cls="sub", size_ratio=0.85, delay_step=1.0, rnd=rnd),
+        pixel_text(SUBNAME, nx + 2, ny + 7 * ncell + 26, sub_cell, cls="sub", size_ratio=0.85, delay_step=1.0, rnd=rnd, base=1.6),
         f'<rect x="{nx + 2}" y="{ny + 7 * ncell + 82}" width="{name_w - 2}" height="2" fill="{GREEN_DARK}"/>',
         typing_line(nx, 330, "$ whoami", "Robi Nur Jaman // Sistem Informasi", 2.2),
         typing_line(nx, 356, "$ cat school", "Universitas Kuningan", 3.6),
         typing_line(nx, 382, "$ locate me", "Kuningan, Jawa Barat, ID", 4.6),
-        typing_line(nx, 408, "$ ./status", "half human, half robot. always learning.", 5.6),
+        typing_line(nx, 408, "$ ./status", "half human, half hacker. ethical by choice.", 5.6),
         f'<g class="fade" style="animation-delay:7.4s"><text x="{nx}" y="440" class="g" font-size="13">$</text>'
         f'<rect class="blink" x="{nx + 14}" y="429" width="9" height="15" fill="{GREEN}"/></g>',
         f'<g class="fade" style="animation-delay:7s"><rect class="badge" x="{W - 196}" y="456" width="170" height="24" rx="3"/>'
         f'<text x="{W - 111}" y="473" text-anchor="middle" class="r" font-size="12" font-weight="700">ACCESS GRANTED</text></g>',
+        *ticker,
+        *boot,
         "</g></svg>",
     ]
     write("header.svg", "\n".join(body))
@@ -218,10 +283,62 @@ TOOLS = [
     ("VS Code", "vscode-original.svg", "#007acc"),
     ("Docker", "docker-original.svg", "#2496ed"),
     ("Vim", "vim-original.svg", "#019733"),
+    ("Tor", "si-torproject.svg", "#a86fd1"),
+    ("OWASP", "si-owasp.svg", "#e8e8e8"),
+]
+ARSENAL = [
+    ("Nmap", "px:eye", "#4fc3f7"),
     ("Wireshark", "si-wireshark.svg", "#1679a7"),
     ("Metasploit", "si-metasploit.svg", "#2596cd"),
     ("Burp Suite", "si-burpsuite.svg", "#ff6633"),
+    ("sqlmap", "px:db", "#ffca28"),
+    ("John the Ripper", "px:lock", "#ff2a4d"),
+    ("Hydra", "px:hydra", "#66bb6a"),
+    ("Hashcat", "px:cat", "#e0e0e0"),
 ]
+ARSENAL2 = [
+    ("Aircrack-ng", "px:wifi", "#29b6f6"),
+    ("Nikto", "px:bug", "#ef5350"),
+    ("Gobuster", "px:loupe", "#26c6da"),
+    ("Netcat", "px:nc", "#00ff9c"),
+    ("HackTheBox", "si-hackthebox.svg", "#9fef00"),
+    ("TryHackMe", "si-tryhackme.svg", "#c11111"),
+]
+
+# 12x12 pixel icons for tools that have no official logo
+PIXEL_ICONS = {
+    "eye": ["............", "...######...", ".##......##.", "#....##....#", "#...####...#", "#...####...#",
+            "#....##....#", ".##......##.", "...######...", "............"],
+    "db": ["..########..", ".#........#.", ".##########.", ".#........#.", ".##########.", ".#........#.",
+           ".##########.", ".#........#.", "..########..", "........#...", ".......#....", "......##...."],
+    "lock": ["...####.....", "..#....#....", "..#....#....", "..#.....#...", ".##########.", ".#...##...#.",
+             ".#..#..#..#.", ".#...##...#.", ".#...#....#.", ".##########."],
+    "hydra": ["##...##...##", "##...##...##", ".#...##...#.", "..#..##..#..", "...#.##.#...", "....####....",
+              "...######...", "..########..", "..########..", ".##########."],
+    "cat": ["#..........#", "##........##", "#.#......#.#", "#..######..#", "#..........#", "#..#....#..#",
+            "#..........#", "#...#..#...#", ".#...##...#.", "..########.."],
+    "wifi": ["..########..", ".#........#.", "#..######..#", "..#......#..", ".#..####..#.", "...#....#...",
+             "....#..#....", ".....##.....", ".....##....."],
+    "bug": ["#...####...#", ".#.######.#.", "..########..", "###.####.###", "..########..", ".#.######.#.",
+            "#..######..#", "....####...."],
+    "loupe": ["..####......", ".#....#.....", "#......#....", "#......#....", "#......#....", ".#....#.....",
+              "..####.#....", ".......##...", "........##..", ".........##."],
+    "nc": ["############", "#..........#", "#.#........#", "#..#.......#", "#...#......#", "#..#.......#",
+           "#.#...####.#", "#..........#", "############"],
+}
+
+
+def pixel_icon(key, x, y, size, color):
+    rows = PIXEL_ICONS[key]
+    cell = size / 12
+    oy = y + (12 - len(rows)) * cell / 2
+    out = [f'<g class="pxi" fill="{color}">']
+    for r, row in enumerate(rows):
+        for c, ch in enumerate(row):
+            if ch == "#":
+                out.append(f'<rect x="{x + c * cell:.1f}" y="{oy + r * cell:.1f}" width="{cell - .6:.1f}" height="{cell - .6:.1f}"/>')
+    out.append("</g>")
+    return "".join(out)
 
 
 def icon_uri(fname, color):
@@ -238,8 +355,14 @@ def icon_uri(fname, color):
 
 def stack():
     W = 920
-    tw, th, gap = 104, 112, 14
-    H = 62 + th + 46 + th + 30
+    th, gap = 108, 12
+    groups = [
+        ("stack", "ls ~/langs ~/os | wc -l", LANG_OS),
+        ("tools", "which $(cat ~/.toolbox)", TOOLS),
+        ("arsenal", "msfconsole -q -x 'show tools'", ARSENAL),
+        (None, None, ARSENAL2),
+    ]
+    H = 30 + sum((th + (44 if lbl else 14)) for lbl, _, _ in groups) + 20
     css = BASE_CSS + f"""
 .tile{{fill:{PANEL};stroke:{BORDER};stroke-width:1.5}}
 .pop{{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.2,1.6,.4,1) forwards}}
@@ -248,28 +371,55 @@ def stack():
 @keyframes float{{50%{{transform:translateY(-4px)}}}}
 .glowbar{{animation:gb 2.4s ease-in-out infinite}}
 @keyframes gb{{50%{{opacity:.35}}}}
+.armed{{animation:armed 1.2s steps(1) infinite}}
+@keyframes armed{{50%{{fill:#2a0a10}}}}
+.beam{{animation:beam 4s ease-in-out infinite}}
+@keyframes beam{{0%{{transform:translateX(0)}}50%{{transform:translateX(880px)}}100%{{transform:translateX(0)}}}}
+.pxi{{animation:pxg 5s steps(1) infinite}}
+@keyframes pxg{{0%,92%,100%{{transform:none;opacity:1}}93%{{transform:translateX(3px);opacity:.6}}95%{{transform:translateX(-2px)}}97%{{transform:none;opacity:1}}}}
 """
-    out = [svg_open(W, H, css, "tech stack: " + ", ".join(n for n, _, _ in LANG_OS + TOOLS)),
-           f'<rect class="frame" x="1" y="1" width="{W - 2}" height="{H - 2}" rx="12"/>']
-    out.append(section_header(26, 36, "stack", f"ls ~/langs ~/os | wc -l  →  {len(LANG_OS)}"))
+    names = [n for _, _, items in groups for n, _, _ in items]
+    out = [svg_open(W, H, css, "stack, tools & arsenal: " + ", ".join(names)),
+           f'<rect class="frame" x="1" y="1" width="{W - 2}" height="{H - 2}" rx="12"/>',
+           f'<defs><linearGradient id="bm" x1="0" x2="1"><stop offset="0" stop-color="{RED}" stop-opacity="0"/>'
+           f'<stop offset=".5" stop-color="{RED}" stop-opacity=".16"/><stop offset="1" stop-color="{RED}" stop-opacity="0"/></linearGradient></defs>']
+    y = 22
     k = 0
-    for row, (items, y) in enumerate(((LANG_OS, 56), (TOOLS, 56 + th + 46))):
-        if row == 1:
-            out.append(section_header(26, y - 14, "tools", f"which $(cat ~/.toolbox)  →  {len(TOOLS)}"))
+    arsenal_top = None
+    for lbl, cmd, items in groups:
+        if lbl:
+            y += 22
+            out.append(section_header(26, y, lbl, f"{cmd}  →  {len(items) + (len(ARSENAL2) if lbl == 'arsenal' else 0)}"))
+            y += 14
+            if lbl == "arsenal":
+                arsenal_top = y
+        else:
+            y += 4
         n = len(items)
-        w_tile = tw if n <= 7 else 98
+        w_tile = 98 if n >= 8 else 104
         x0 = (W - (n * w_tile + (n - 1) * gap)) / 2
+        sec = lbl in (None, "arsenal")
         for i, (name, fname, col) in enumerate(items):
             x = x0 + i * (w_tile + gap)
-            d = 0.3 + k * 0.12
+            d = 0.3 + k * 0.08
             k += 1
+            if fname.startswith("px:"):
+                icon = pixel_icon(fname[3:], x + (w_tile - 48) / 2, y + 16, 48, col)
+            else:
+                icon = f'<image x="{x + (w_tile - 50) / 2:.0f}" y="{y + 16}" width="50" height="50" href="{icon_uri(fname, col)}"/>'
+            led = (f'<rect class="armed" style="animation-delay:{(k % 5) * 0.2:.1f}s" x="{x + w_tile - 14:.0f}" y="{y + 9}" width="6" height="6" fill="{RED}"/>'
+                   if sec else "")
+            label_size = 10.5 if len(name) > 11 else 11.5
             out.append(
-                f'<g class="hover" style="animation-delay:{k * 0.3:.1f}s"><g class="pop" style="animation-delay:{d:.2f}s">'
+                f'<g class="hover" style="animation-delay:{k * 0.25:.1f}s"><g class="pop" style="animation-delay:{d:.2f}s">'
                 f'<rect class="tile" x="{x:.0f}" y="{y}" width="{w_tile}" height="{th}" rx="8"/>'
                 f'<rect class="glowbar" x="{x:.0f}" y="{y}" width="{w_tile}" height="3" fill="{col}"/>'
-                f'<image x="{x + (w_tile - 52) / 2:.0f}" y="{y + 16}" width="52" height="52" href="{icon_uri(fname, col)}"/>'
-                f'<text x="{x + w_tile / 2:.0f}" y="{y + th - 16}" text-anchor="middle" class="t" font-size="11.5">{esc(name)}</text></g></g>'
+                f'{icon}{led}'
+                f'<text x="{x + w_tile / 2:.0f}" y="{y + th - 14}" text-anchor="middle" class="t" font-size="{label_size}">{esc(name)}</text></g></g>'
             )
+        y += th
+    # red scanner beam sweeping over the arsenal
+    out.append(f'<rect class="beam" x="0" y="{arsenal_top}" width="60" height="{y - arsenal_top}" fill="url(#bm)"/>')
     out.append("</svg>")
     write("stack.svg", "\n".join(out))
 
@@ -377,7 +527,7 @@ def workstation():
         f'<g class="granted"><rect x="{sx + 70}" y="{sy + 56}" width="220" height="74" fill="#020806" stroke="{GREEN}" stroke-width="2"/>'
         f'<text x="{sx + 180}" y="{sy + 84}" text-anchor="middle" font-size="16" font-weight="700" fill="{GREEN}">ACCESS GRANTED</text>'
         f'<text x="{sx + 180}" y="{sy + 106}" text-anchor="middle" font-size="12" fill="{TEXT}">welcome, ROBI NUR JAMAN</text>'
-        f'<text x="{sx + 180}" y="{sy + 121}" text-anchor="middle" font-size="9" fill="{MUTED}">half human · half robot</text></g>',
+        f'<text x="{sx + 180}" y="{sy + 121}" text-anchor="middle" font-size="9" fill="{MUTED}">half human · half hacker</text></g>',
         f'<rect x="{sx + sw / 2 - 10}" y="{sy + sh + 12}" width="20" height="40" fill="#0c1512"/>',
         f'<rect x="{sx + sw / 2 - 50}" y="292" width="100" height="8" rx="3" fill="#0c1512"/>',
         # keyboard

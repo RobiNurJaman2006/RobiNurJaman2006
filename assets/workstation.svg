@@ -99,7 +99,7 @@ text{font-family:'JetBrains Mono','Fira Code','Cascadia Code',Consolas,'Courier 
 <rect x="444" y="220" width="332" height="10" fill="#0b3d2a"/>
 <rect class="prog" style="transform-origin:444px 0" x="444" y="220" width="332" height="10" fill="#00ff9c"/>
 <text class="pct" x="444" y="214" font-size="10" fill="#b8ffdf">breaching profile...</text>
-<g class="granted"><rect x="500" y="102" width="220" height="74" fill="#020806" stroke="#00ff9c" stroke-width="2"/><text x="610" y="130" text-anchor="middle" font-size="16" font-weight="700" fill="#00ff9c">ACCESS GRANTED</text><text x="610" y="152" text-anchor="middle" font-size="12" fill="#b8ffdf">welcome, ROBI NUR JAMAN</text><text x="610" y="167" text-anchor="middle" font-size="9" fill="#4f7d69">half human · half robot</text></g>
+<g class="granted"><rect x="500" y="102" width="220" height="74" fill="#020806" stroke="#00ff9c" stroke-width="2"/><text x="610" y="130" text-anchor="middle" font-size="16" font-weight="700" fill="#00ff9c">ACCESS GRANTED</text><text x="610" y="152" text-anchor="middle" font-size="12" fill="#b8ffdf">welcome, ROBI NUR JAMAN</text><text x="610" y="167" text-anchor="middle" font-size="9" fill="#4f7d69">half human · half hacker</text></g>
 <rect x="600.0" y="254" width="20" height="40" fill="#0c1512"/>
 <rect x="560.0" y="292" width="100" height="8" rx="3" fill="#0c1512"/>
 <rect x="346" y="276" width="166" height="22" rx="3" fill="#07100d" stroke="#123a2a"/>

@@ -87,14 +87,14 @@ def pixel_text_width(text, cell, gap=1):
     return len(text) * (5 + gap) * cell - gap * cell
 
 
-def pixel_text(text, x, y, cell, cls="pt", gap=1, size_ratio=0.86, delay_step=None, rnd=None):
+def pixel_text(text, x, y, cell, cls="pt", gap=1, size_ratio=0.86, delay_step=None, rnd=None, base=0.0):
     """Pixel text as <rect>s. Optional staggered reveal via inline animation-delay."""
     out = []
     s = cell * size_ratio
     for i, (cx, cy) in enumerate(pixel_text_cells(text, cell, gap)):
         style = ""
         if delay_step is not None:
-            d = (rnd.random() if rnd else 0) * delay_step
+            d = base + (rnd.random() if rnd else 0) * delay_step
             style = f' style="animation-delay:{d:.2f}s"'
         out.append(f'<rect class="{cls}" x="{x + cx}" y="{y + cy}" width="{s:.1f}" height="{s:.1f}"{style}/>')
     return "\n".join(out)

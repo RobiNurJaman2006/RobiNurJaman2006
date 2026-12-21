@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="assets/header.svg" width="100%" alt="Robi Nur Jaman — half human, half robot"/>
+<img src="assets/header.svg" width="100%" alt="Robi Nur Jaman — half human, half hacker"/>
 
 <img src="assets/workstation.svg" width="100%" alt="hacker at the workstation"/>
 
 <img src="assets/about.svg" width="100%" alt="about: git log --graph"/>
 
-<img src="assets/stack.svg" width="100%" alt="tech stack: Python, Java, PHP, JavaScript, Linux, Kali Linux, Arch Linux + tools"/>
+<img src="assets/stack.svg" width="100%" alt="stack, tools & arsenal: Python, Java, PHP, JS, Linux, Kali, Arch, Nmap, sqlmap, John the Ripper, Hydra, Hashcat, Metasploit, Burp Suite..."/>
 
 <img src="assets/stats.svg" width="100%" alt="GitHub stats"/>
 
