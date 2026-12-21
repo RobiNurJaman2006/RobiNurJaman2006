@@ -226,11 +226,14 @@ def update_readme(projects):
         return
     with open(path, encoding="utf-8") as f:
         md = f.read()
+    stamp = dt.date.today().strftime("%Y%m%d")
     cells = "\n".join(
-        f'<a href="{url}"><img src="assets/project-{i}.svg" width="49%" alt="{esc(name)}"/></a>'
+        f'<a href="{url}"><img src="assets/project-{i}.svg?v={stamp}" width="49%" alt="{esc(name)}"/></a>'
         for i, (name, url) in enumerate(projects)
     )
     md = re.sub(r"(<!-- PROJECTS:START -->).*?(<!-- PROJECTS:END -->)", lambda m: f"{m.group(1)}\n{cells}\n{m.group(2)}", md, flags=re.S)
+    # bust browser/CDN caches for the daily-updated images
+    md = re.sub(r'(src="assets/(?:stats|streak)\.svg)(\?v=[^"]*)?"', rf'\1?v={stamp}"', md)
     with open(path, "w", encoding="utf-8") as f:
         f.write(md)
     print("README projects updated")
