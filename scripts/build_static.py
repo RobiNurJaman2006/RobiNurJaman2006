@@ -199,8 +199,7 @@ def header():
         f'<rect class="split r" x="{split_x - 1:.0f}" y="{py0 + 60}" width="2" height="{ph - 120}"/>',
         f'<rect class="scan" x="{px0 - 6}" y="{py0}" width="{pw + 12}" height="40" fill="url(#scan)"/>',
         f'<rect x="{px0}" y="{py0}" width="{pw}" height="{ph}" fill="url(#lines)"/>',
-        f'<text x="{px0 + pw * 0.25:.0f}" y="{H - 42}" text-anchor="middle" class="g" font-size="11">[ HUMAN ]</text>',
-        f'<text x="{px0 + pw * 0.75:.0f}" y="{H - 42}" text-anchor="middle" class="r" font-size="11">[ HACKER ]</text>',
+        f'<text x="{px0 + pw / 2:.0f}" y="{H - 42}" text-anchor="middle" class="m" font-size="11" letter-spacing="1">robi nur jaman / sistem informasi</text>',
         *hud,
         # name
         '<g class="nameglitch">',
