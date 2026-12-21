@@ -40,7 +40,7 @@ def typing_line(x, y, prompt, text, start, cps=28, cls="t"):
 def header():
     W, H = 920, 530
     rnd = random.Random(2006)
-    cols, rows, cells = build_cells(os.path.join(OUT, "src", "avatar.jpg"), os.path.join(OUT, "src", "mask.jpg"))
+    cols, rows, cells = build_cells(os.path.join(OUT, "src", "avatar.jpg"))
     C = 7  # display px per cell
     px0, py0 = 34, 52
     bands = 10
@@ -139,16 +139,6 @@ def header():
     ex = sum(e[0] for e in eyes) / max(1, len(eyes)) + C / 2
     ey = sum(e[1] for e in eyes) / max(1, len(eyes)) + C / 2
     hud = [
-        '<defs><filter id="blur" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="7"/></filter></defs>',
-        f'<ellipse class="halo" cx="{ex:.0f}" cy="{ey:.0f}" rx="30" ry="12" fill="{RED}" filter="url(#blur)"/>',
-        f'<g class="reticle">',
-        f'<circle class="ring" cx="{ex:.0f}" cy="{ey:.0f}" r="44" fill="none" stroke="{RED}" stroke-width="1.5" stroke-dasharray="10 6 2 6"/>',
-        f'<circle class="ring2" cx="{ex:.0f}" cy="{ey:.0f}" r="56" fill="none" stroke="{RED}" stroke-opacity=".5" stroke-dasharray="30 12"/>',
-        f'<path d="M{ex - 66:.0f} {ey:.0f}h16M{ex + 50:.0f} {ey:.0f}h16M{ex:.0f} {ey - 66:.0f}v16M{ex:.0f} {ey + 50:.0f}v16" stroke="{RED}" stroke-width="2"/>',
-        "</g>",
-        f'<g class="lock"><rect x="{ex + 30:.0f}" y="{ey - 84:.0f}" width="118" height="18" fill="{BG}" stroke="{RED}"/>'
-        f'<text x="{ex + 89:.0f}" y="{ey - 71:.0f}" text-anchor="middle" class="r" font-size="10" font-weight="700">TARGET LOCKED</text>'
-        f'<text x="{ex + 30:.0f}" y="{ey - 90:.0f}" class="m" font-size="9">id: anon_{USER.lower()[-4:]}</text></g>',
     ]
     for bx, by, dx, dy in ((px0 - 10, py0 - 8, 1, 1), (px0 + pw + 10, py0 - 8, -1, 1),
                            (px0 - 10, py0 + ph - 18, 1, -1), (px0 + pw + 10, py0 + ph - 18, -1, -1)):
@@ -182,7 +172,7 @@ def header():
     sub_cell = 6
 
     body = [
-        svg_open(W, H, css, f"{USER} – human/hacker profile header"),
+        svg_open(W, H, css, f"{USER} – profile header"),
         '<defs><clipPath id="clip"><rect x="0" y="0" width="920" height="530" rx="14"/></clipPath>'
         f'<linearGradient id="scan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{GREEN}" stop-opacity="0"/>'
         f'<stop offset=".5" stop-color="{GREEN}" stop-opacity=".22"/><stop offset="1" stop-color="{GREEN}" stop-opacity="0"/></linearGradient>'
@@ -196,7 +186,6 @@ def header():
         f'<text x="{W / 2}" y="21" text-anchor="middle" class="m" font-size="12">robi@kuningan: ~/profile — ssh root@github.com</text>',
         # portrait
         *portrait,
-        f'<rect class="split r" x="{split_x - 1:.0f}" y="{py0 + 60}" width="2" height="{ph - 120}"/>',
         f'<rect class="scan" x="{px0 - 6}" y="{py0}" width="{pw + 12}" height="40" fill="url(#scan)"/>',
         f'<rect x="{px0}" y="{py0}" width="{pw}" height="{ph}" fill="url(#lines)"/>',
         f'<text x="{px0 + pw / 2:.0f}" y="{H - 42}" text-anchor="middle" class="m" font-size="11" letter-spacing="1">robi nur jaman / sistem informasi</text>',
@@ -212,7 +201,7 @@ def header():
         typing_line(nx, 330, "$ whoami", "Robi Nur Jaman // Sistem Informasi", 2.2),
         typing_line(nx, 356, "$ cat school", "Universitas Kuningan", 3.6),
         typing_line(nx, 382, "$ locate me", "Kuningan, Jawa Barat, ID", 4.6),
-        typing_line(nx, 408, "$ ./status", "half human, half hacker. ethical by choice.", 5.6),
+        typing_line(nx, 408, "$ ./status", "ethical hacker in training. always learning.", 5.6),
         f'<g class="fade" style="animation-delay:7.4s"><text x="{nx}" y="440" class="g" font-size="13">$</text>'
         f'<rect class="blink" x="{nx + 14}" y="429" width="9" height="15" fill="{GREEN}"/></g>',
         f'<g class="fade" style="animation-delay:7s"><rect class="badge" x="{W - 196}" y="456" width="170" height="24" rx="3"/>'
@@ -526,7 +515,7 @@ def workstation():
         f'<g class="granted"><rect x="{sx + 70}" y="{sy + 56}" width="220" height="74" fill="#020806" stroke="{GREEN}" stroke-width="2"/>'
         f'<text x="{sx + 180}" y="{sy + 84}" text-anchor="middle" font-size="16" font-weight="700" fill="{GREEN}">ACCESS GRANTED</text>'
         f'<text x="{sx + 180}" y="{sy + 106}" text-anchor="middle" font-size="12" fill="{TEXT}">welcome, ROBI NUR JAMAN</text>'
-        f'<text x="{sx + 180}" y="{sy + 121}" text-anchor="middle" font-size="9" fill="{MUTED}">half human · half hacker</text></g>',
+        f'<text x="{sx + 180}" y="{sy + 121}" text-anchor="middle" font-size="9" fill="{MUTED}">ethical hacking · always learning</text></g>',
         f'<rect x="{sx + sw / 2 - 10}" y="{sy + sh + 12}" width="20" height="40" fill="#0c1512"/>',
         f'<rect x="{sx + sw / 2 - 50}" y="292" width="100" height="8" rx="3" fill="#0c1512"/>',
         # keyboard

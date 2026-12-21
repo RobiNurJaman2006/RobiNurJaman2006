@@ -57,8 +57,11 @@ def _segment_mask(img):
     return rows
 
 
-def build_cells(avatar_path, mask_path):
+def build_cells(avatar_path, mask_path=None):
+    """mask_path=None renders the whole face without the mask."""
     img = Image.open(avatar_path).convert("RGB").resize((460, 460))
+    if mask_path is None:
+        return _face_only(img)
     mimg = Image.open(mask_path).convert("RGB")
     mpx = mimg.load()
     MW, MH = mimg.size
@@ -105,6 +108,23 @@ def build_cells(avatar_path, mask_path):
             tile = img.crop((bx, by, bx + SRC_CELL, by + SRC_CELL))
             px = list(tile.getdata())
             is_bg = lambda p: p[2] > p[0] + 50 and p[2] > p[1] + 25  # noqa: E731
+            if sum(1 for p in px if is_bg(p)) > len(px) * 0.5:
+                continue
+            fg = [p for p in px if not is_bg(p)] or px
+            lum = sum(0.299 * R + 0.587 * G + 0.114 * B for R, G, B in fg) / len(fg) / 255
+            cells.append((c, r, "face", lum))
+    return cols, rows, cells
+
+
+def _face_only(img):
+    x0, y0, x1, y1 = CROP
+    cols, rows = (x1 - x0) // SRC_CELL, (y1 - y0) // SRC_CELL
+    is_bg = lambda p: p[2] > p[0] + 50 and p[2] > p[1] + 25  # noqa: E731
+    cells = []
+    for r in range(rows):
+        for c in range(cols):
+            bx, by = x0 + c * SRC_CELL, y0 + r * SRC_CELL
+            px = list(img.crop((bx, by, bx + SRC_CELL, by + SRC_CELL)).getdata())
             if sum(1 for p in px if is_bg(p)) > len(px) * 0.5:
                 continue
             fg = [p for p in px if not is_bg(p)] or px
