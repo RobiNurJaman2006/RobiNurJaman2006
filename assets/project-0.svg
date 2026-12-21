@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="150" viewBox="0 0 450 150" role="img" aria-label="EcoQuest">
+<title>EcoQuest</title>
+<style>
+text{font-family:'JetBrains Mono','Fira Code','Cascadia Code',Consolas,'Courier New',monospace;}
+.frame{fill:#05080a;stroke:#123a2a;stroke-width:1.5}
+.t{fill:#b8ffdf;font-size:13px}
+.g{fill:#00ff9c}
+.m{fill:#4f7d69}
+.r{fill:#ff2a4d}
+.h{fill:#00ff9c;font-size:13px;font-weight:700}
+.fade{opacity:0;animation:fade .5s ease forwards}
+@keyframes fade{to{opacity:1}}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.card{animation:glow 3s ease-in-out 0.0s infinite}@keyframes glow{50%{stroke:#00a866}}</style>
+
+<rect class="frame card" x="1" y="1" width="448" height="148" rx="10"/>
+<rect x="20" y="25" width="10" height="10" class="r"/>
+<text x="38" y="35" class="h" font-size="14">EcoQuest</text>
+<rect x="374" y="20" width="56" height="20" rx="10" fill="none" stroke="#123a2a"/>
+<text x="402" y="34" text-anchor="middle" class="m" font-size="10">public</text>
+<text x="20" y="70" class="t" font-size="12">no description yet — open the repo to see what's</text>
+<text x="20" y="88" class="t" font-size="12">inside.</text>
+<circle cx="26" cy="124" r="5" fill="#cc6699"/>
+<text x="38" y="128" class="t" font-size="11">SCSS</text>
+<text x="140" y="128" class="m" font-size="11">★ 0</text>
+<text x="430" y="128" text-anchor="end" class="m" font-size="11">pushed 2026-06-11</text>
+</svg>

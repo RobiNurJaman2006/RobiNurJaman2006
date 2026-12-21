@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="52" viewBox="0 0 220 52" role="img" aria-label="github">
+<title>github</title>
+<style>
+text{font-family:'JetBrains Mono','Fira Code','Cascadia Code',Consolas,'Courier New',monospace;}
+.frame{fill:#05080a;stroke:#123a2a;stroke-width:1.5}
+.t{fill:#b8ffdf;font-size:13px}
+.g{fill:#00ff9c}
+.m{fill:#4f7d69}
+.r{fill:#ff2a4d}
+.h{fill:#00ff9c;font-size:13px;font-weight:700}
+.fade{opacity:0;animation:fade .5s ease forwards}
+@keyframes fade{to{opacity:1}}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hov{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{stroke:#00ff9c}}</style>
+
+<rect class="frame hov" x="1" y="1" width="218" height="50" rx="8"/>
+<rect x="14" y="19" width="12" height="12" fill="#00ff9c"/>
+<text x="36" y="23" class="h" font-size="12" style="fill:#00ff9c">github</text>
+<text x="36" y="40" class="m" font-size="11">@RobiNurJaman2006</text>
+<text x="206" y="31" text-anchor="end" class="g" font-size="14">→</text>
+</svg>

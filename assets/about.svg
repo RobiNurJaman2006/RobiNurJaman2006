@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="292" viewBox="0 0 920 292" role="img" aria-label="about – git log --graph">
+<title>about – git log --graph</title>
+<style>
+text{font-family:'JetBrains Mono','Fira Code','Cascadia Code',Consolas,'Courier New',monospace;}
+.frame{fill:#05080a;stroke:#123a2a;stroke-width:1.5}
+.t{fill:#b8ffdf;font-size:13px}
+.g{fill:#00ff9c}
+.m{fill:#4f7d69}
+.r{fill:#ff2a4d}
+.h{fill:#00ff9c;font-size:13px;font-weight:700}
+.fade{opacity:0;animation:fade .5s ease forwards}
+@keyframes fade{to{opacity:1}}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.node{fill:#05080a;stroke:#ff2a4d;stroke-width:2.5}
+.line{stroke:#ff2a4d;stroke-width:2.5;stroke-dasharray:400;stroke-dashoffset:400;animation:draw 2.2s ease forwards .2s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.ref{fill:#ff2a4d;font-weight:700}
+.hash{fill:#ffbd2e}
+</style>
+
+<rect class="frame" x="1" y="1" width="918" height="290" rx="12"/>
+<rect x="26" y="27" width="9" height="9" class="r"/><text x="42" y="36" class="h">about</text><text x="95.0" y="36" class="m" font-size="12">git log --graph --oneline</text>
+<line class="line" x1="40" y1="74" x2="40" y2="244"/>
+<g class="fade" style="animation-delay:0.30s"><circle class="node" cx="40" cy="74" r="6"/><text x="62" y="79" class="t"><tspan class="hash">e4c1a9f</tspan>  <tspan class="ref">(HEAD -&gt; main) </tspan>hacking my way into full-stack development</text><text x="894" y="79" text-anchor="end" class="m" font-size="11">now</text></g>
+<g class="fade" style="animation-delay:0.65s"><circle class="node" cx="40" cy="108" r="6"/><text x="62" y="113" class="t"><tspan class="hash">9b7d2c1</tspan>  learning Python, Java, PHP &amp; Linux (Kali · Arch)</text><text x="894" y="113" text-anchor="end" class="m" font-size="11">2026</text></g>
+<g class="fade" style="animation-delay:1.00s"><circle class="node" cx="40" cy="142" r="6"/><text x="62" y="147" class="t"><tspan class="hash">51fa0e3</tspan>  shipped 14+ web projects (HTML · SCSS · JavaScript)</text><text x="894" y="147" text-anchor="end" class="m" font-size="11">2025</text></g>
+<g class="fade" style="animation-delay:1.35s"><circle class="node" cx="40" cy="176" r="6"/><text x="62" y="181" class="t"><tspan class="hash">c08d7b2</tspan>  joined Prodi Sistem Informasi</text><text x="894" y="181" text-anchor="end" class="m" font-size="11">2024</text></g>
+<g class="fade" style="animation-delay:1.70s"><circle class="node" cx="40" cy="210" r="6"/><text x="62" y="215" class="t"><tspan class="hash">7a3e6f4</tspan>  enrolled at Universitas Kuningan</text><text x="894" y="215" text-anchor="end" class="m" font-size="11">2024</text></g>
+<g class="fade" style="animation-delay:2.05s"><circle class="node" cx="40" cy="244" r="6"/><text x="62" y="249" class="t"><tspan class="hash">2006ab1</tspan>  init: born &amp; raised in Kuningan, Jawa Barat</text><text x="894" y="249" text-anchor="end" class="m" font-size="11">2006</text></g>
+</svg>
