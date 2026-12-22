@@ -133,7 +133,7 @@ text{font-family:'JetBrains Mono','Fira Code','Cascadia Code',Consolas,'Courier 
 <rect class="sq" x="729" y="136" width="16" height="16" rx="2" fill="#cc6699" style="animation-delay:1.88s"/>
 <g class="fade" style="animation-delay:1.20s"><rect x="770" y="63" width="10" height="10" fill="#e34f26"/><text x="788" y="72" class="t" font-size="12">HTML</text><text x="894" y="72" text-anchor="end" class="m" font-size="12">92%</text></g>
 <g class="fade" style="animation-delay:1.32s"><rect x="770" y="85" width="10" height="10" fill="#cc6699"/><text x="788" y="94" class="t" font-size="12">SCSS</text><text x="894" y="94" text-anchor="end" class="m" font-size="12">8%</text></g>
-<g class="fade" style="animation-delay:1.44s"><rect x="770" y="107" width="10" height="10" fill="#3776ab"/><text x="788" y="116" class="t" font-size="12">Python</text><text x="894" y="116" text-anchor="end" class="m" font-size="12">0%</text></g>
+<g class="fade" style="animation-delay:1.44s"><rect x="770" y="107" width="10" height="10" fill="#3776ab"/><text x="788" y="116" class="t" font-size="12">Python</text><text x="894" y="116" text-anchor="end" class="m" font-size="12">1%</text></g>
 <g class="fade" style="animation-delay:1.56s"><rect x="770" y="129" width="10" height="10" fill="#f7df1e"/><text x="788" y="138" class="t" font-size="12">JavaScript</text><text x="894" y="138" text-anchor="end" class="m" font-size="12">0%</text></g>
-<text x="894" y="244" text-anchor="end" class="m" font-size="10">updated 2026-12-21</text>
+<text x="894" y="244" text-anchor="end" class="m" font-size="10">updated 2026-12-22</text>
 </svg>
