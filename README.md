@@ -8,18 +8,18 @@
 
 <img src="assets/stack.svg?v=20261221b" width="100%" alt="stack, tools & arsenal: Python, Java, PHP, JS, Linux, Kali, Arch, Nmap, sqlmap, John the Ripper, Hydra, Hashcat, Metasploit, Burp Suite..."/>
 
-<img src="assets/stats.svg?v=20261225" width="100%" alt="GitHub stats"/>
+<img src="assets/stats.svg?v=20261226" width="100%" alt="GitHub stats"/>
 
-<img src="assets/streak.svg?v=20261225" width="100%" alt="contribution streak"/>
+<img src="assets/streak.svg?v=20261226" width="100%" alt="contribution streak"/>
 
 <img src="assets/projects.svg?v=20261221b" width="100%" alt="projects"/>
 
 <p>
 <!-- PROJECTS:START -->
-<a href="https://github.com/RobiNurJaman2006/EcoQuest"><img src="assets/project-0.svg?v=20261225" width="49%" alt="EcoQuest"/></a>
-<a href="https://github.com/RobiNurJaman2006/Edukate-Website"><img src="assets/project-1.svg?v=20261225" width="49%" alt="Edukate-Website"/></a>
-<a href="https://github.com/RobiNurJaman2006/FINAL-ASSESSMENT"><img src="assets/project-2.svg?v=20261225" width="49%" alt="FINAL-ASSESSMENT"/></a>
-<a href="https://github.com/RobiNurJaman2006/PEMESANAN_PECEL"><img src="assets/project-3.svg?v=20261225" width="49%" alt="PEMESANAN_PECEL"/></a>
+<a href="https://github.com/RobiNurJaman2006/EcoQuest"><img src="assets/project-0.svg?v=20261226" width="49%" alt="EcoQuest"/></a>
+<a href="https://github.com/RobiNurJaman2006/Edukate-Website"><img src="assets/project-1.svg?v=20261226" width="49%" alt="Edukate-Website"/></a>
+<a href="https://github.com/RobiNurJaman2006/FINAL-ASSESSMENT"><img src="assets/project-2.svg?v=20261226" width="49%" alt="FINAL-ASSESSMENT"/></a>
+<a href="https://github.com/RobiNurJaman2006/PEMESANAN_PECEL"><img src="assets/project-3.svg?v=20261226" width="49%" alt="PEMESANAN_PECEL"/></a>
 <!-- PROJECTS:END -->
 </p>
 
